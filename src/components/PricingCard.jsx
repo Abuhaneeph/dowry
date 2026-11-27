@@ -1,7 +1,11 @@
 import styles from './PricingCard.module.css'
+import { YEARLY_DISCOUNT_MONTHS } from '../data/pricing'
 
-export default function PricingCard({ plan }) {
-  const { name, price, renewal, period, description, color, badge, features, cta, highlighted } = plan
+export default function PricingCard({ plan, billing = 'monthly' }) {
+  const { name, price, lifetime, description, color, badge, features, cta, highlighted } = plan
+  const yearly = billing === 'yearly' && !lifetime
+  const yearlyTotal = price != null ? price * (12 - YEARLY_DISCOUNT_MONTHS) : null
+  const shownPrice = price != null && yearly ? Math.round((yearlyTotal / 12) * 100) / 100 : price
 
   return (
     <div className={`${styles.card} ${highlighted ? styles.highlighted : ''}`}>
@@ -22,18 +26,21 @@ export default function PricingCard({ plan }) {
         ) : (
           <>
             <span className={styles.currency}>$</span>
-            <span className={styles.amount}>{price.toLocaleString()}</span>
+            <span className={styles.amount}>{shownPrice.toLocaleString()}</span>
+            <span className={styles.period}>{lifetime ? 'one-time' : '/ month'}</span>
           </>
         )}
       </div>
-      {renewal != null && (
-        <div className={styles.renewalBadge} style={{ color }}>
-          Renewal: ${renewal.toLocaleString()} / year
-        </div>
-      )}
-      {period === 'lifetime' && (
+      {lifetime && (
         <div className={styles.lifetimeBadge} style={{ color, borderColor: color }}>
           ♾ One-time payment · Lifetime access
+        </div>
+      )}
+      {price != null && !lifetime && (
+        <div className={styles.renewalBadge} style={{ color }}>
+          {yearly
+            ? `Billed $${yearlyTotal.toLocaleString()} yearly · ${YEARLY_DISCOUNT_MONTHS} months free`
+            : 'Billed monthly · Cancel anytime'}
         </div>
       )}
 

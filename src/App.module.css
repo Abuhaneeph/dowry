@@ -301,6 +301,12 @@
   flex-wrap: wrap;
 }
 
+.ctaBtnPrimary,
+.ctaBtnSecondary {
+  display: inline-block;
+  text-decoration: none;
+}
+
 .ctaBtnPrimary {
   background: #fff;
   color: #111827;
